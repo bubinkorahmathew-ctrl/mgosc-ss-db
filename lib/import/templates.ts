@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/dates";
 import { safeCell } from "@/lib/xlsx";
 import { MAX_ROWS } from "./sheet";
 import { STUDENT_COLUMNS, studentHeader, subjectHeader, type ClassStudent, type Subject } from "./parse";
+import { DIOCESES } from "@/lib/dioceses";
 
 const LAST = MAX_ROWS + 1; // data rows 2..LAST
 
@@ -44,9 +45,16 @@ export async function studentTemplate(prayerUnits: string[]): Promise<Buffer> {
   headerRow(ws, STUDENT_COLUMNS.map(studentHeader), STUDENT_COLUMNS.map((c) => c.width));
   const col = (key: string) => STUDENT_COLUMNS.findIndex((c) => c.key === key) + 1;
   // typed as text, so Excel keeps DD/MM/YYYY and leading zeros as they are
-  for (const key of ["dob", "guardian_phone", "father_phone"]) ws.getColumn(col(key)).numFmt = "@";
+  for (const key of ["dob", "guardian_phone", "father_phone", "india_phone"]) ws.getColumn(col(key)).numFmt = "@";
   validate(ws, col("gender"), 2, LAST, list(["Male", "Female"], "Gender"));
   validate(ws, col("school_class"), 2, LAST, list([...SCHOOL_CLASSES], "School class"));
+  const dioceses = wb.addWorksheet("Dioceses");
+  dioceses.getColumn(1).width = 34;
+  for (const d of DIOCESES) dioceses.addRow([d]);
+  validate(ws, col("diocese"), 2, LAST, {
+    type: "list", allowBlank: true, formulae: [`'Dioceses'!$A$1:$A$${DIOCESES.length}`],
+    showErrorMessage: true, errorTitle: "Diocese", error: "Choose a diocese from the list, or leave it empty.",
+  });
   const units = wb.addWorksheet("Prayer units");
   units.getColumn(1).width = 40;
   for (const name of prayerUnits) units.addRow([safeCell(name)]);
@@ -62,7 +70,7 @@ export async function studentTemplate(prayerUnits: string[]): Promise<Buffer> {
     "3. Date of birth: DD/MM/YYYY, for example 05/03/2015.",
     "4. Gender: Male or Female. School class: LKG, UKG or Grade 1 to Grade 12. Baptism name is optional.",
     "5. Prayer unit: one of the names on the \"Prayer units\" sheet. An admin adds new units in Settings.",
-    "6. Phone: 10 digits. Father's mobile: 8 to 15 digits, with + and the country code for a number outside India. Email is optional. Admission numbers are created automatically when the students are saved.",
+    "6. Phone: 10 digits. Father's mobile: 8 to 15 digits, with + and the country code for a number outside India. Email is optional. Address in India, Contact number in India (e.g. +91 98470 12345), Parish in India and Diocese (from the \"Dioceses\" sheet) are optional. Admission numbers are created automatically when the students are saved.",
     `7. At most ${MAX_ROWS} students per file. Every student goes into the class you choose on the upload page.`,
     "8. Upload the file and check the preview. Nothing is saved until every row is correct and you press Save.",
   ]);

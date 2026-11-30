@@ -12,6 +12,25 @@ export const vStudentAge = mysqlView("v_student_age", {
   ageMonths: bigint("age_months", { mode: "number" }),
 }).existing();
 
+/**
+ * The limited OVBS participant card (OVBS teachers): name, age, gender, class, parent name and
+ * phone, notes. Our students' details come live from students.
+ */
+export const vOvbsParticipantCard = mysqlView("v_ovbs_participant_card", {
+  id: char("id", { length: 36 }),
+  programId: char("program_id", { length: 36 }),
+  ovbsClassId: char("ovbs_class_id", { length: 36 }),
+  className: varchar("class_name", { length: 80 }),
+  fullName: varchar("full_name", { length: 120 }),
+  ageYears: bigint("age_years", { mode: "number" }),
+  gender: varchar("gender", { length: 6 }),
+  parentName: varchar("parent_name", { length: 120 }),
+  parentPhone: varchar("parent_phone", { length: 20 }),
+  notes: varchar("notes", { length: 2000 }),
+  status: varchar("status", { length: 12 }),
+  isStudent: bigint("is_student", { mode: "number" }),
+}).existing();
+
 /** One row per subject a student sat: percentage, grade, passed. */
 export const vSubjectResults = mysqlView("v_subject_results", {
   examId: char("exam_id", { length: 36 }),

@@ -10,6 +10,8 @@ import { MenuIconsForm } from "./menu-icons-form";
 import { PrayerUnitsForm } from "./prayer-units-form";
 import { GradeScaleForm } from "./grade-scale-form";
 import { ClassDayForm } from "./class-day-form";
+import { OvbsFieldsForm } from "./ovbs-fields-form";
+import { listStaffFields } from "@/lib/repo/ovbs/staff";
 import { getGradeScale } from "@/lib/repo/results";
 import { getPrayerUnits, prayerUnitUsage } from "@/lib/repo/students";
 
@@ -18,7 +20,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const user = await requireRole("admin");
   if (!(await requireRole("admin")).superAdmin) redirect("/admin");
-  const [s, units, usage, scale] = await Promise.all([getSettings(user), getPrayerUnits(user), prayerUnitUsage(user), getGradeScale(user)]);
+  const [s, units, usage, scale, ovbsFields] = await Promise.all([getSettings(user), getPrayerUnits(user), prayerUnitUsage(user), getGradeScale(user), listStaffFields(user)]);
   const style = readNavStyle(s.nav_icons);
   const sections = (nav: NavItem[]) => styleNav(nav, style).map((n, i) => ({
     href: n.href, label: n.label, icon: n.icon, color: n.color, defaultIcon: nav[i].icon, defaultColor: nav[i].color,
@@ -36,6 +38,7 @@ export default async function SettingsPage() {
         }} />
         <PrayerUnitsForm units={units.map((u) => ({ ...u, used: usage.get(u.id) ?? 0 }))} />
         <ClassDayForm weekday={s.class_weekday} />
+        <OvbsFieldsForm fields={ovbsFields.map((f) => ({ id: f.id, label: f.label, field_type: f.fieldType, required: f.required, sort_order: f.sortOrder, active: f.active }))} />
         <GradeScaleForm scale={scale} minPct={s.attendance_topper_min_pct} />
         <MenuIconsForm groups={[
           { title: "Admin menu", sections: sections(ADMIN_NAV) },

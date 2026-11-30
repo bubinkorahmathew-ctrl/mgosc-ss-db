@@ -163,7 +163,7 @@ export async function StudentsReport({ user, sp, classes, allowed }: { user: Cur
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left">
-              <tr>{["Adm. no", "Name", "Class", "Date of birth", "Age", "Gender", "School class", "Prayer unit", "Phone", "Status"].map((h) =>
+              <tr>{["Adm. no", "Name", "Class", "Date of birth", "Age", "Gender", "School class", "Prayer unit", "Phone", "Contact in India", "Status"].map((h) =>
                 <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y">
@@ -179,6 +179,7 @@ export async function StudentsReport({ user, sp, classes, allowed }: { user: Cur
                   <td className="px-3 py-2 whitespace-nowrap">{r.school_class}</td>
                   <td className="px-3 py-2">{r.prayer_unit}</td>
                   <td className="px-3 py-2 tabular-nums">{r.guardian_phone}</td>
+                  <td className="px-3 py-2 tabular-nums whitespace-nowrap">{r.india_phone ?? ""}</td>
                   <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
                 </tr>
               ))}

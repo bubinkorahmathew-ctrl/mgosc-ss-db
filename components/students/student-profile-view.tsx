@@ -41,6 +41,10 @@ export function StudentProfileView({ profile }: { profile: StudentProfile }) {
     ["Guardian phone", <a key="p" href={`tel:${s.guardian_phone}`} className="text-primary underline">{s.guardian_phone}</a>],
     ["Email", s.email || "-"],
     ["Address", s.address || "-"],
+    ["Address in India", s.india_address || "-"],
+    ["Parish in India", s.india_parish || "-"],
+    ["Diocese", s.diocese || "-"],
+    ["Contact number in India", s.india_phone ? <a key="i" href={`tel:${s.india_phone}`} className="text-primary underline">{s.india_phone}</a> : "-"],
     ["Baptism name", s.baptism_name || "-"],
     ["Status", <StatusBadge key="s" status={s.status} />],
   ];

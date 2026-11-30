@@ -69,6 +69,22 @@ describe("students upload", () => {
     expect([units.getCell(1, 1).value, units.getCell(2, 1).value]).toEqual(["St. George", "St. Thomas"]);
   });
 
+  it("reads the optional India address, contact number, parish and diocese", async () => {
+    // ... Baptism name, Address in India, Contact number in India, Parish in India, Diocese
+    const file = await fill(await studentTemplate(["St. George"]), (ws) => {
+      row(ws, 2, ["Anna Mathew", "05/03/2015", "Female", "9847012345", "Grade 3", null, "St. George", "Mathew", null, "9847055555", null, null, null,
+        "Kizhakkethil House, Thrissur, Kerala", "+91 98470 12345", "St. Mary's, Kunnamkulam", "kottarakkara – punalur"]);
+      row(ws, 3, ["Joel", "09/01/2016", "Male", "9847012346", "Grade 4", null, "St. George", "Varghese", null, "9847055556"]);
+      row(ws, 4, ["Bad India Phone", "01/01/2014", "Male", "9847012347", "Grade 1", null, "St. George", "Father", null, "9847012347", null, null, null, null, "12", null, "Nowhere"]);
+    });
+    const { report, students } = parseStudents(await readSheet(file), UNITS);
+    expect(students[0].data).toMatchObject({
+      india_address: "Kizhakkethil House, Thrissur, Kerala", india_phone: "+919847012345", india_parish: "St. Mary's, Kunnamkulam", diocese: "Kottarakkara - Punalur",
+    });
+    expect(students[1].data).toMatchObject({ india_address: null, india_phone: null, india_parish: null, diocese: null });
+    expect(report.rows.find((r) => r.row === 4)?.errors).toEqual(["Enter a valid contact number in India: 8 to 15 digits, with an optional + country code.", "Choose a diocese from the list."]);
+  });
+
   it("accepts a correctly filled template and reports each problem with its row", async () => {
     // Name, DOB, Gender, Phone, School class, School name, Prayer unit, Father, Mother, Father's mobile, Email, Address, Baptism name
     const file = await fill(await studentTemplate(["St. George"]), (ws) => {

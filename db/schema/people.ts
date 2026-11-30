@@ -68,6 +68,12 @@ export const students = mysqlTable("students", {
   admissionNo: varchar("admission_no", { length: 32 }).notNull(),
   ...personal(),
   photoUrl: text("photo_url"),
+  /** home in India (optional): families here are from Kerala */
+  indiaAddress: varchar("india_address", { length: 500 }),
+  indiaPhone: varchar("india_phone", { length: 16 }),
+  /** home parish in India and its diocese (lib/dioceses.ts) */
+  indiaParish: varchar("india_parish", { length: 120 }),
+  diocese: varchar("diocese", { length: 60 }),
   status: mysqlEnum("status", ["active", "inactive", "passed_out"]).notNull().default("active"),
   inactiveReason: varchar("inactive_reason", { length: 200 }),
   classId: ref("class_id").references(() => classes.id, { onDelete: "set null" }),

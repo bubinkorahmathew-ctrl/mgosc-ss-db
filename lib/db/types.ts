@@ -34,6 +34,10 @@ type PersonalFields = {
 export type PrayerUnitRow = { id: string; name: string; active: boolean; created_at: string };
 export type StudentRow = PersonalFields & {
   id: string; admission_no: string; photo_url: string | null; status: StudentStatus;
+  /** address and contact number in India (optional) */
+  india_address: string | null; india_phone: string | null;
+  /** home parish in India and its diocese (optional) */
+  india_parish: string | null; diocese: string | null;
   inactive_reason: string | null; class_id: string | null; created_at: string;
 };
 export type RegistrationRow = PersonalFields & {

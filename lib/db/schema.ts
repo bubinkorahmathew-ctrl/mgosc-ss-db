@@ -50,7 +50,7 @@ export const COLUMNS: { [T in TableName]: { readonly [C in keyof Rows[T]]-?: Kin
   classes: { id: "uuid", name: "text", section: "text?", academic_year_id: "uuid", created_at: "time" },
   class_teachers: { class_id: "uuid", teacher_id: "uuid" },
   students: {
-    id: "uuid", admission_no: "text", ...personal, photo_url: "text?",
+    id: "uuid", admission_no: "text", ...personal, photo_url: "text?", india_address: "text?", india_phone: "text?", india_parish: "text?", diocese: "text?",
     status: ["active", "inactive", "passed_out"], inactive_reason: "text?", class_id: "uuid?", created_at: "time",
   },
   registrations: {

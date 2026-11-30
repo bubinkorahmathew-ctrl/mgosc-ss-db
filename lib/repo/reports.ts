@@ -25,7 +25,7 @@ export async function studentReport(user: Viewer, f: StudentReportFilters, allow
   const dbc = queryAs(user);
   const order = studentOrder(f);
   let q = dbc.from("students")
-    .select("admission_no, full_name, full_name_ml, dob, gender, school_class, school_name, father_name, mother_name, guardian_phone, father_phone, email, address, baptism_name, status, inactive_reason, classes(name, section), prayer_units(name)")
+    .select("admission_no, full_name, full_name_ml, dob, gender, school_class, school_name, father_name, mother_name, guardian_phone, father_phone, email, address, india_address, india_phone, india_parish, diocese, baptism_name, status, inactive_reason, classes(name, section), prayer_units(name)")
     .match(studentConditions(f))
     .order(order.column, { ascending: order.ascending }).limit(MAX_ROWS);
   if (order.column !== "full_name") q = q.order("full_name");

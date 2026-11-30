@@ -5,7 +5,7 @@
  */
 import { SCHOOL_CLASSES } from "@/lib/config";
 import { formatDate } from "@/lib/dates";
-import { personalFields, type PersonalFields } from "@/lib/validation/common";
+import { optionalDiocese, optionalIntlPhone, optionalText, personalFields, type PersonalFields } from "@/lib/validation/common";
 import { header, parseDate, text, type Cell, type Sheet } from "./sheet";
 
 export type ImportRow = { row: number; name: string; detail: string; errors: string[] };
@@ -69,7 +69,19 @@ export const STUDENT_COLUMNS: (Column & { hint?: string; width: number })[] = [
   { key: "email", label: "Email", aliases: ["email", "e-mail", "email address"], width: 26 },
   { key: "address", label: "Address", aliases: ["address"], width: 30 },
   { key: "baptism_name", label: "Baptism name", aliases: ["baptism name", "baptismal name"], width: 20 },
+  { key: "india_address", label: "Address in India", aliases: ["address in india", "india address", "native address", "home address in india"], width: 30 },
+  { key: "india_phone", label: "Contact number in India", hint: "+91...", aliases: ["contact number in india", "india phone", "india contact", "phone in india", "native phone"], width: 18 },
+  { key: "india_parish", label: "Parish in India", aliases: ["parish in india", "india parish", "native parish", "home parish", "parish"], width: 22 },
+  { key: "diocese", label: "Diocese", hint: "from the list", aliases: ["diocese"], width: 22 },
 ];
+
+/** A bulk-uploaded student: the shared personal fields plus the optional India contact. */
+const importStudentSchema = personalFields.extend({
+  india_address: optionalText("Address in India", 500),
+  india_phone: optionalIntlPhone("contact number in India"),
+  india_parish: optionalText("Parish in India", 120),
+  diocese: optionalDiocese,
+});
 
 export const studentHeader = (c: (typeof STUDENT_COLUMNS)[number]) =>
   `${c.label}${c.required ? " *" : ""}${c.hint ? ` (${c.hint})` : ""}`;
@@ -90,7 +102,7 @@ function gender(value: string): "male" | "female" | null {
   return null;
 }
 
-export type ParsedStudent = { row: number; key: string; data: PersonalFields };
+export type ParsedStudent = { row: number; key: string; data: PersonalFields & { india_address: string | null; india_phone: string | null; india_parish: string | null; diocese: string | null } };
 
 /** Same child: same name (any case) and date of birth. */
 export const studentKey = (name: string, dob: string) => `${name.toLowerCase()}|${dob}`;
@@ -121,7 +133,7 @@ export function parseStudents(sheet: Sheet, prayerUnits: PrayerUnitRef[]) {
     const unitId = unitByName.get(unitText.toLowerCase().replace(/\s+/g, " ").trim());
     if (unitText && !unitId) errors.push(`Prayer unit "${unitText}" is not in the list. Use one from the template, or ask an admin to add it in Settings.`);
 
-    const result = personalFields.safeParse({
+    const result = importStudentSchema.safeParse({
       full_name: name,
       dob: dob ?? (text(dobCell) ? "invalid" : undefined),
       gender: g ?? undefined,
@@ -135,6 +147,10 @@ export function parseStudents(sheet: Sheet, prayerUnits: PrayerUnitRef[]) {
       email: text(at(cells, "email")),
       address: text(at(cells, "address")),
       baptism_name: text(at(cells, "baptism_name")),
+      india_address: text(at(cells, "india_address")),
+      india_phone: text(at(cells, "india_phone")),
+      india_parish: text(at(cells, "india_parish")),
+      diocese: text(at(cells, "diocese")),
     });
     if (!result.success) {
       const reported = new Set<string>();

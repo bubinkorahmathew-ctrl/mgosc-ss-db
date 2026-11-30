@@ -30,7 +30,8 @@ export default async function EditStudentPage({ params }: PageProps<"/admin/stud
           guardian_phone: s.guardian_phone, father_phone: s.father_phone, email: s.email ?? "",
           address: s.address ?? "", baptism_name: s.baptism_name ?? "", school_class: s.school_class as never,
           school_name: s.school_name ?? "", prayer_unit_id: real(s.prayer_unit_id, NOT_ASSIGNED_PRAYER_UNIT),
-          class_id: s.class_id ?? "", status: s.status,
+          class_id: s.class_id ?? "", status: s.status, india_address: s.india_address ?? "", india_phone: s.india_phone ?? "",
+          india_parish: s.india_parish ?? "", diocese: s.diocese ?? "",
         }} />
     </>
   );

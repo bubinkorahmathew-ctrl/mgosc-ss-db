@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SCHOOL_CLASSES } from "@/lib/config";
 import { todayISO } from "@/lib/dates";
+import { matchDiocese } from "@/lib/dioceses";
 
 /** Normalise to NFC (important for Malayalam) and collapse whitespace. */
 const clean = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
@@ -26,6 +27,16 @@ export const optionalText = (label: string, max = 200) =>
 export const phone = z.string({ error: "Phone number is required." })
   .transform((v) => v.replace(/[\s-]/g, ""))
   .pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter a valid phone number (10 digits)."));
+
+/** Optional phone, any country (e.g. +91 98470 12345): optional +, 8 to 15 digits. Empty = null. `label` as used mid-sentence. */
+export const optionalIntlPhone = (label: string) => z.string().optional().nullable()
+  .transform((v) => (v ? v.replace(/[\s()-]/g, "") || null : null))
+  .pipe(z.string().regex(/^\+?\d{8,15}$/, `Enter a valid ${label}: 8 to 15 digits, with an optional + country code.`).nullable());
+
+/** Optional diocese: one from lib/dioceses.ts (any spelling of the dash or case), stored in the list's spelling. */
+export const optionalDiocese = z.string().optional().nullable()
+  .transform((v) => (v?.trim() ? matchDiocese(v) ?? `?${v.trim()}` : null))
+  .pipe(z.string().refine((v) => !v.startsWith("?"), "Choose a diocese from the list.").nullable());
 
 /** Required mobile, any country: optional +, 8 to 15 digits. Spaces and dashes are removed. */
 export const mobile = (label: string) => z.string({ error: `${label} is required.` })

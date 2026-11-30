@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { formatDate } from "@/lib/dates";
@@ -70,7 +71,8 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
       {!people.length ? <EmptyState title="Nobody matches." /> : (
         <div className="grid gap-3">
           {people.map((p) => {
-            const editable = canEditPerson(actor, { role: p.role }) && p.id !== user.id;
+            // OVBS-only logins are managed on the OVBS staff page
+            const editable = canEditPerson(actor, { role: p.role }) && p.id !== user.id && p.role !== "ovbs_teacher";
             return (
               <Card key={p.id} size="sm">
                 <CardContent className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -84,6 +86,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
                         </span>
                       )}
                       {!p.active && <StatusBadge status="deactivated" />}
+                      {p.role === "ovbs_teacher" && <Link href="/admin/ovbs/staff" className="text-xs font-normal text-primary underline">managed on OVBS staff</Link>}
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
                       {p.email ?? "No login yet"}

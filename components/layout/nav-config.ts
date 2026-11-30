@@ -23,6 +23,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/reports", label: "Reports", icon: "reports", color: "green", primary: true },
   { href: "/admin/certificates", label: "Certificates", icon: "certificates", color: "pink" },
   { href: "/admin/accounts", label: "Accounting", icon: "wallet", color: "teal" },
+  { href: "/admin/ovbs", label: "OVBS", icon: "sun", color: "orange" },
   { href: "/admin/promotion", label: "Promotion", icon: "promotion", color: "red" },
   { href: "/admin/rights", label: "User rights", icon: "shield", color: "slate", superOnly: true },
   { href: "/admin/settings", label: "Settings", icon: "settings", color: "slate", superOnly: true },
@@ -40,7 +41,15 @@ export const TEACHER_NAV: NavItem[] = [
   { href: "/teacher/toppers", label: "Toppers", icon: "trophy", color: "amber" },
   { href: "/teacher/certificates", label: "Certificates", icon: "certificates", color: "pink" },
   { href: "/teacher/charity", label: "Charity", icon: "heart", color: "red" },
+  /** shown only to teachers on the OVBS staff with a class */
+  { href: "/teacher/ovbs", label: "OVBS", icon: "sun", color: "orange" },
   { href: "/teacher/account", label: "Account", icon: "account", color: "slate" },
+];
+
+/** OVBS-only logins (staff from outside). */
+export const OVBS_NAV: NavItem[] = [
+  { href: "/ovbs", label: "My OVBS classes", icon: "sun", color: "orange", primary: true },
+  { href: "/ovbs/account", label: "Account", icon: "account", color: "slate" },
 ];
 
 /** The menu with the super admin's icon choices applied (unknown entries are ignored). */

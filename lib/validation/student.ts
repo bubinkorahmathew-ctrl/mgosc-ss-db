@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SCHOOL_CLASSES } from "@/lib/config";
-import { isoDate, optionalText, personalFields, studentStatusEnum, uuid } from "./common";
+import { isoDate, optionalDiocese, optionalIntlPhone, optionalText, personalFields, studentStatusEnum, uuid } from "./common";
 
 /** Preset reasons offered when deactivating; anything else can be typed. */
 export const INACTIVE_REASONS = ["Exit KSA", "Moved to another parish", "Discontinued"] as const;
@@ -12,6 +12,11 @@ const classIdOrNull = z.string().optional().nullable()
 export const studentSchema = personalFields.extend({
   class_id: classIdOrNull,
   status: studentStatusEnum.default("active"),
+  /** optional: the family's address and contact number in India */
+  india_address: optionalText("Address in India", 500),
+  india_phone: optionalIntlPhone("contact number in India"),
+  india_parish: optionalText("Parish in India", 120),
+  diocese: optionalDiocese,
 });
 export type StudentInput = z.input<typeof studentSchema>;
 

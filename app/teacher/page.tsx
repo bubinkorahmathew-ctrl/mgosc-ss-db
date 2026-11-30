@@ -12,6 +12,7 @@ import { styleNav, TEACHER_NAV } from "@/components/layout/nav-config";
 import { RecentToppers } from "@/components/toppers/recent-toppers";
 import { AttendanceGaps } from "@/components/attendance/attendance-gaps";
 import { attendanceGaps } from "@/lib/repo/class-days";
+import { hasOvbsClasses } from "@/lib/repo/ovbs/access";
 
 export const metadata: Metadata = { title: "My class" };
 
@@ -21,11 +22,11 @@ const CLASS_PAGES = new Set(["/teacher/attendance", "/teacher/marks", "/teacher/
 export default async function TeacherDashboard({ searchParams }: PageProps<"/teacher">) {
   const user = await requireRole("teacher");
   const sp = await searchParams;
-  const [{ classes, selected }, style] = await Promise.all([getTeacherClassContext(user, sp.class), getNavStyle(user)]);
-  const nav = styleNav(TEACHER_NAV, style).filter((n) => n.href !== "/teacher");
+  const [{ classes, selected }, style, ovbs] = await Promise.all([getTeacherClassContext(user, sp.class), getNavStyle(user), hasOvbsClasses(user)]);
+  const nav = styleNav(TEACHER_NAV, style).filter((n) => n.href !== "/teacher" && (ovbs || n.href !== "/teacher/ovbs"));
 
   if (!selected) {
-    const tiles: Tile[] = nav.filter((n) => n.href === "/teacher/account")
+    const tiles: Tile[] = nav.filter((n) => n.href === "/teacher/account" || n.href === "/teacher/ovbs")
       .map((n) => ({ href: n.href, label: n.label, icon: n.icon, color: n.color }));
     return (
       <>
