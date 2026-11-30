@@ -99,6 +99,13 @@
       "when": 1795859420220,
       "tag": "0013_drop_is_super",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1795879338188,
+      "tag": "0014_class_day",
+      "breakpoints": true
     }
   ]
 }

@@ -96,6 +96,8 @@ export type SchoolSettingsRow = {
   attendance_topper_min_pct: number;
   /** IANA time zone of the school, e.g. Asia/Riyadh */
   timezone: string;
+  /** ISO weekday classes meet: 1 Monday ... 7 Sunday (5 = Friday) */
+  class_weekday: number;
   currency_code: string;
   currency_symbol: string;
   updated_at: string;

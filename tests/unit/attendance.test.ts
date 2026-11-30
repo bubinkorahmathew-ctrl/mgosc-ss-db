@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayPercent, isSunday, monthGrid, shiftMonth } from "@/lib/calendar";
+import { dayPercent, monthGrid, shiftMonth } from "@/lib/calendar";
 import { teacherAttendanceFrom } from "@/lib/db/policies";
 import { computeResults } from "@/lib/results";
 import { saveAttendanceSchema, saveExamAttendanceSchema, saveMarksSchema } from "@/lib/validation/teacher";
@@ -22,9 +22,7 @@ describe("attendance calendar", () => {
     expect(shiftMonth("2026-11", 0)).toBe("2026-11");
   });
 
-  it("knows Sundays and the day's attendance percentage", () => {
-    expect(isSunday("2026-11-22")).toBe(true);
-    expect(isSunday("2026-11-24")).toBe(false);
+  it("knows the day's attendance percentage", () => {
     expect(dayPercent(20, 15)).toBe(75);
     expect(dayPercent(3, 2)).toBe(67);
     expect(dayPercent(0, 0)).toBeNull();

@@ -97,6 +97,8 @@ export const schoolSettings = mysqlTable("school_settings", {
   attendanceTopperMinPct: tinyint("attendance_topper_min_pct").notNull().default(50),
   /** IANA time zone for "today", class days and age: a Friday is a Friday here */
   timezone: varchar("timezone", { length: 64 }).notNull().default("Asia/Riyadh"),
+  /** the weekday classes meet, ISO 1 (Monday) to 7 (Sunday); 5 = Friday */
+  classWeekday: tinyint("class_weekday").notNull().default(5),
   /** accounting: how amounts are shown (ISO code, e.g. SAR, and the symbol printed before them) */
   currencyCode: char("currency_code", { length: 3 }).notNull().default("SAR"),
   currencySymbol: varchar("currency_symbol", { length: 8 }).notNull().default("SAR"),
@@ -104,6 +106,31 @@ export const schoolSettings = mysqlTable("school_settings", {
 }, (t) => [
   check("school_settings_one_row_check", sql`${t.id} = 1`),
   check("school_settings_topper_pct_check", sql`${t.attendanceTopperMinPct} between 0 and 100`),
+  check("school_settings_class_weekday_check", sql`${t.classWeekday} between 1 and 7`),
+]);
+
+/** A class day with no class (whole school). Not expected, not counted, no "not marked" warning. */
+export const classHolidays = mysqlTable("class_holidays", {
+  id: id(),
+  date: date("date", { mode: "string" }).notNull(),
+  reason: varchar("reason", { length: 200 }).notNull(),
+  createdBy: ref("created_by").references(() => profiles.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("class_holidays_date_key").on(t.date),
+  check("class_holidays_reason_check", sql`char_length(trim(${t.reason})) > 0`),
+]);
+
+/** An extra class on another weekday (whole school): its attendance counts like a class day's. */
+export const specialClassDays = mysqlTable("special_class_days", {
+  id: id(),
+  date: date("date", { mode: "string" }).notNull(),
+  reason: varchar("reason", { length: 200 }).notNull(),
+  createdBy: ref("created_by").references(() => profiles.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("special_class_days_date_key").on(t.date),
+  check("special_class_days_reason_check", sql`char_length(trim(${t.reason})) > 0`),
 ]);
 
 /** Gap-free yearly numbers (admission, certificate, ...), taken with SELECT ... FOR UPDATE. */

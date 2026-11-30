@@ -100,11 +100,11 @@ export function GradeScaleForm({ scale, minPct }: { scale: GradeBand[]; minPct: 
 
         <div className="flex flex-wrap items-end gap-2 border-t pt-4">
           <label className="space-y-1.5 text-sm">
-            <span className="block font-medium">Attendance topper: Sundays that must have had attendance</span>
+            <span className="block font-medium">Attendance topper: class days that must have had attendance</span>
             <span className="flex items-center gap-2">
-              <Input inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} className="w-20" aria-label="Minimum % of Sundays" /> %
+              <Input inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} className="w-20" aria-label="Minimum % of class days" /> %
             </span>
-            <span className="block text-xs text-muted-foreground">If a class took attendance on fewer of the period&apos;s Sundays, it gets no attendance topper.</span>
+            <span className="block text-xs text-muted-foreground">If a class took attendance on fewer of the period&apos;s class days (holidays not counted), it gets no attendance topper.</span>
           </label>
           <Button variant="outline" onClick={saveMin} disabled={pending || min === "" || Number(min) < 0 || Number(min) > 100 || String(Number(min)) !== min.trim()}>Save</Button>
         </div>

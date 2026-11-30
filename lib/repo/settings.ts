@@ -12,7 +12,7 @@ import { queryAs, requireRole, type Viewer } from "./access";
 
 const FALLBACK: SchoolSettingsRow = {
   id: 1, school_name: "Sunday School", address: null, logo_url: null, headmaster_name: null, vicar_name: null,
-  signature_url: null, vicar_signature_url: null, certificate_wording: {}, nav_icons: null, attendance_topper_min_pct: 50, timezone: "Asia/Riyadh", currency_code: "SAR", currency_symbol: "SAR", updated_at: new Date(0).toISOString(),
+  signature_url: null, vicar_signature_url: null, certificate_wording: {}, nav_icons: null, attendance_topper_min_pct: 50, timezone: "Asia/Riyadh", class_weekday: 5, currency_code: "SAR", currency_symbol: "SAR", updated_at: new Date(0).toISOString(),
 };
 
 /** The super admin's menu icon choices (safe to apply to any menu). */
@@ -36,6 +36,14 @@ export async function saveSettings(user: Viewer, input: z.output<typeof settings
   const { certificate_wording, ...data } = input;
   const wording = Object.fromEntries(Object.entries(certificate_wording).map(([k, v]) => [k, v ?? ""]));
   const { error } = await queryAs(user).from("school_settings").update({ ...data, certificate_wording: wording }).eq("id", 1);
+  if (error) throw error;
+}
+
+/** The weekday classes meet (ISO 1 Monday ... 7 Sunday). Super admin only. */
+export async function saveClassWeekday(user: Viewer, weekday: number): Promise<void> {
+  superAdmin(user);
+  if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) throw new UserError("Choose a weekday.");
+  const { error } = await queryAs(user).from("school_settings").update({ class_weekday: weekday }).eq("id", 1);
   if (error) throw error;
 }
 

@@ -3,9 +3,10 @@
  * - Class topper: the highest percentage among students who sat the exam(s) and passed every
  *   subject. Equal best percentages give joint toppers.
  * - Attendance topper: the highest attendance % in the period, where
- *   attendance % = (present + late) / sessions held x 100 and sessions held = the days attendance
- *   was taken for the class. The class must have held at least `minPct` % of the period's Sundays,
- *   else there is no attendance topper. Equal best percentages give joint toppers.
+ *   attendance % = (present + late) / sessions held x 100 and sessions held = the class days
+ *   (lib/class-days.ts) on which attendance was taken for the class. The class must have held at
+ *   least `minPct` % of the period's class days, else there is no attendance topper. Equal best
+ *   percentages give joint toppers.
  */
 import { round2 } from "./grades";
 
@@ -29,18 +30,8 @@ export function attendancePercent(present: number, late: number, sessionsHeld: n
   return sessionsHeld > 0 ? round2(((present + late) / sessionsHeld) * 100) : null;
 }
 
-/** Sundays from `from` to `to` (YYYY-MM-DD, both included). */
-export function sundaysBetween(from: string, to: string): number {
-  if (to < from) return 0;
-  const start = new Date(`${from}T00:00:00Z`);
-  const end = new Date(`${to}T00:00:00Z`);
-  const firstSunday = new Date(start.getTime() + ((7 - start.getUTCDay()) % 7) * 864e5);
-  if (firstSunday > end) return 0;
-  return Math.floor((end.getTime() - firstSunday.getTime()) / (7 * 864e5)) + 1;
-}
-
-/** Enough classes held for an attendance topper: at least minPct % of the period's Sundays. */
-export function enoughSessions(sessionsHeld: number, sundays: number, minPct: number): boolean {
-  if (sundays === 0) return sessionsHeld > 0;
-  return sessionsHeld * 100 >= minPct * sundays;
+/** Enough classes held for an attendance topper: at least minPct % of the period's class days. */
+export function enoughSessions(sessionsHeld: number, classDays: number, minPct: number): boolean {
+  if (classDays === 0) return sessionsHeld > 0;
+  return sessionsHeld * 100 >= minPct * classDays;
 }

@@ -1,5 +1,7 @@
 import "server-only";
 import { queryAs, type Viewer } from "./access";
+import { getClassCalendar } from "./class-days";
+import { isClassDay } from "@/lib/class-days";
 import { ageParts, todayISO } from "@/lib/dates";
 import { classLabel } from "@/lib/format";
 import { studentConditions, studentOrder } from "@/lib/repo/students";
@@ -44,20 +46,28 @@ export async function studentReport(user: Viewer, f: StudentReportFilters, allow
 export type StudentReportRow = Awaited<ReturnType<typeof studentReport>>[number];
 
 /**
- * Per-student attendance counts for one class in a date range. Attendance % = (present + late)
- * over the days that student was marked. `below`: only students under that %.
+ * Per-student attendance counts for one class in a date range, on class days only
+ * (lib/class-days.ts): attendance on other dates or holidays is kept but not counted.
+ * Attendance % = (present + late) over the counted days that student was marked.
+ * `below`: only students under that %. `otherDays`: dates with attendance that were not counted.
  */
 export async function attendanceReport(user: Viewer, classId: string, from: string, to: string, below?: number) {
   const dbc = queryAs(user);
-  const [{ data: students }, { data: att, error }] = await Promise.all([
+  const [{ data: students }, { data: att, error }, cal] = await Promise.all([
     dbc.from("students").select("id, admission_no, full_name, status").eq("class_id", classId).order("full_name"),
     dbc.from("attendance").select("student_id, date, status").eq("class_id", classId)
       .gte("date", from).lte("date", to).limit(50000),
+    getClassCalendar(user, from, to),
   ]);
   if (error) throw error;
   const dates = new Set<string>();
+  const other = new Set<string>();
   const counts = new Map<string, { present: number; late: number; absent: number }>();
   for (const a of att ?? []) {
+    if (!isClassDay(a.date, cal)) {
+      other.add(a.date);
+      continue;
+    }
     dates.add(a.date);
     const c = counts.get(a.student_id) ?? { present: 0, late: 0, absent: 0 };
     c[a.status]++;
@@ -75,7 +85,7 @@ export async function attendanceReport(user: Viewer, classId: string, from: stri
       };
     })
     .filter((r) => below === undefined || (r.percentage !== null && r.percentage < below));
-  return { rows, sessions: dates.size };
+  return { rows, sessions: dates.size, otherDays: other.size };
 }
 export type AttendanceReportRow = Awaited<ReturnType<typeof attendanceReport>>["rows"][number];
 

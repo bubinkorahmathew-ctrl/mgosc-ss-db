@@ -10,6 +10,8 @@ import { gradeFor } from "@/lib/grades";
 import { formatPercent, ordinal } from "@/lib/results";
 import type { issueCertificatesSchema } from "@/lib/validation/certificates";
 import type { z } from "zod";
+import { isClassDay } from "@/lib/class-days";
+import { getClassCalendar } from "./class-days";
 
 type Issue = z.output<typeof issueCertificatesSchema>;
 
@@ -21,12 +23,16 @@ export type PdfCertificate = Pick<CertificateRow,
 export const PDF_CERTIFICATE_COLUMNS =
   "id, certificate_no, type, title, body_text, student_name, student_name_ml, class_name, year_name, issued_on, revoked, student_id, class_id, exam_id, topper_id, academic_year_id";
 
-/** A student's attendance % in a class over a period: (present + late) / days marked. */
+/** A student's attendance % in a class over a period: (present + late) / class days marked. */
 async function attendanceShare(user: Viewer, studentId: string, classId: string, from: string, to: string): Promise<number | null> {
   const dbc = queryAs(user);
-  const { data } = await dbc.from("attendance").select("status").eq("student_id", studentId)
-    .eq("class_id", classId).gte("date", from).lte("date", to);
-  if (!data?.length) return null;
+  const [{ data: all }, cal] = await Promise.all([
+    dbc.from("attendance").select("date, status").eq("student_id", studentId)
+      .eq("class_id", classId).gte("date", from).lte("date", to),
+    getClassCalendar(user, from, to),
+  ]);
+  const data = (all ?? []).filter((r) => isClassDay(r.date, cal));
+  if (!data.length) return null;
   return Math.round((data.filter((r) => r.status !== "absent").length / data.length) * 100);
 }
 

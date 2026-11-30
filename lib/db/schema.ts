@@ -88,7 +88,7 @@ export const COLUMNS: { [T in TableName]: { readonly [C in keyof Rows[T]]-?: Kin
   school_settings: {
     id: "int", school_name: "text", address: "text?", logo_url: "text?", headmaster_name: "text?", vicar_name: "text?",
     signature_url: "text?", vicar_signature_url: "text?", certificate_wording: "json", nav_icons: "json?",
-    attendance_topper_min_pct: "int", timezone: "text", currency_code: "text", currency_symbol: "text", updated_at: "time",
+    attendance_topper_min_pct: "int", timezone: "text", class_weekday: "int", currency_code: "text", currency_symbol: "text", updated_at: "time",
   },
   number_counters: { name: "text", year: "int", last_value: "int" },
   prayer_units: { id: "uuid", name: "text", active: "bool", created_at: "time" },

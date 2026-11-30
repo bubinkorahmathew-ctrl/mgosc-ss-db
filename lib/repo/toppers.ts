@@ -7,7 +7,9 @@ import { todayISO } from "@/lib/dates";
 import { classLabel } from "@/lib/format";
 import { getSettings } from "@/lib/repo/settings";
 import { getAnnualResults, getExamResults } from "@/lib/repo/results";
-import { attendancePercent, enoughSessions, pickToppers, sundaysBetween, type Candidate, type Ranked } from "@/lib/toppers";
+import { attendancePercent, enoughSessions, pickToppers, type Candidate, type Ranked } from "@/lib/toppers";
+import { classDaysBetween, isClassDay } from "@/lib/class-days";
+import { getClassCalendar } from "./class-days";
 
 /** What to compare: one exam, an annual result (several exams), or attendance over a period. */
 export type TopperQuery =
@@ -78,15 +80,18 @@ export async function computeToppers(user: Viewer, q: TopperQuery): Promise<Topp
   // attendance over a period
   const dbc = queryAs(user);
   const to = q.to > todayISO() ? todayISO() : q.to;
-  const [settings, { data: rows, error }, { data: classStudents }] = await Promise.all([
+  const [settings, { data: all, error }, { data: classStudents }, cal] = await Promise.all([
     getSettings(user),
     dbc.from("attendance").select("student_id, date, status").eq("class_id", q.classId).gte("date", q.from).lte("date", to).limit(50000),
     dbc.from("students").select("id, full_name, admission_no").eq("class_id", q.classId).eq("status", "active"),
+    getClassCalendar(user, q.from, to),
   ]);
   if (error) throw error;
-  const sessions = new Set((rows ?? []).map((r) => r.date)).size;
+  // class days only: attendance on other dates or holidays is not counted (lib/class-days.ts)
+  const rows = (all ?? []).filter((r) => isClassDay(r.date, cal));
+  const sessions = new Set(rows.map((r) => r.date)).size;
   const counts = new Map<string, { present: number; late: number }>();
-  for (const r of rows ?? []) {
+  for (const r of rows) {
     const c = counts.get(r.student_id) ?? { present: 0, late: 0 };
     if (r.status === "present") c.present++;
     if (r.status === "late") c.late++;
@@ -98,8 +103,8 @@ export async function computeToppers(user: Viewer, q: TopperQuery): Promise<Topp
   const { data: extra } = others.length
     ? await dbc.from("students").select("id, full_name, admission_no").in("id", others)
     : { data: [] as NonNullable<typeof classStudents> };
-  const sundays = sundaysBetween(q.from, to);
-  const enough = enoughSessions(sessions, sundays, settings.attendance_topper_min_pct);
+  const classDays = classDaysBetween(q.from, to, cal).length;
+  const enough = enoughSessions(sessions, classDays, settings.attendance_topper_min_pct);
   const candidates: Candidate[] = [...(classStudents ?? []), ...(extra ?? [])].map((s) => {
     const c = counts.get(s.id) ?? { present: 0, late: 0 };
     return { id: s.id, name: s.full_name, admissionNo: s.admission_no, value: attendancePercent(c.present, c.late, sessions), eligible: enough };
@@ -110,7 +115,7 @@ export async function computeToppers(user: Viewer, q: TopperQuery): Promise<Topp
     scope: { class_id: q.classId, type: "attendance", exam_id: null, period_start: q.from, period_end: to },
     ...picked,
     note: !sessions ? "No attendance was taken in this period."
-      : !enough ? `Attendance was taken on ${sessions} of ${sundays} Sundays, below the ${settings.attendance_topper_min_pct}% needed for an attendance topper (Settings).`
+      : !enough ? `Attendance was taken on ${sessions} of ${classDays} class days, below the ${settings.attendance_topper_min_pct}% needed for an attendance topper (Settings).`
       : null,
     unit: "%",
   };
@@ -166,7 +171,7 @@ export async function saveGradeScale(user: Viewer, bands: GradeBand[]): Promise<
   if (error) throw error;
 }
 
-/** How many of a period's Sundays must have had attendance for an attendance topper. Admins. */
+/** How many of a period's class days must have had attendance for an attendance topper. Admins. */
 export async function saveTopperSettings(user: Viewer, data: { attendance_topper_min_pct: number }): Promise<void> {
   requireRole(user, "admin");
   const { error } = await queryAs(user).from("school_settings").update(data).eq("id", 1);

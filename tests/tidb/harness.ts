@@ -59,7 +59,7 @@ function tidbOnly(table: TableName, j: Record<string, unknown>): Record<string, 
   if (table === "marks") return { is_absent: false };
   if (table === "subjects") return { pass_percent: 40 };
   if (table === "exams") return { weight: 1 };
-  if (table === "school_settings") return { attendance_topper_min_pct: 50, timezone: "Asia/Riyadh", currency_code: "SAR", currency_symbol: "SAR" };
+  if (table === "school_settings") return { attendance_topper_min_pct: 50, timezone: "Asia/Riyadh", class_weekday: 5, currency_code: "SAR", currency_symbol: "SAR" };
   if (table === "number_counters") return { name: j.kind };
   if (table !== "students" && table !== "registrations") return {};
   return {

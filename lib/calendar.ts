@@ -16,8 +16,6 @@ export function shiftMonth(month: string, by: number): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 }
 
-export const isSunday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() === 0;
-
 /** Attended share of one day's marks, as a whole percentage. Late counts as attended. */
 export function dayPercent(marked: number, attended: number): number | null {
   return marked ? Math.round((attended / marked) * 100) : null;

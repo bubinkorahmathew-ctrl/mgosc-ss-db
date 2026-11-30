@@ -9,6 +9,7 @@ import { SettingsForm, SignatureUpload } from "./settings-form";
 import { MenuIconsForm } from "./menu-icons-form";
 import { PrayerUnitsForm } from "./prayer-units-form";
 import { GradeScaleForm } from "./grade-scale-form";
+import { ClassDayForm } from "./class-day-form";
 import { getGradeScale } from "@/lib/repo/results";
 import { getPrayerUnits, prayerUnitUsage } from "@/lib/repo/students";
 
@@ -34,6 +35,7 @@ export default async function SettingsPage() {
           certificate_wording: s.certificate_wording,
         }} />
         <PrayerUnitsForm units={units.map((u) => ({ ...u, used: usage.get(u.id) ?? 0 }))} />
+        <ClassDayForm weekday={s.class_weekday} />
         <GradeScaleForm scale={scale} minPct={s.attendance_topper_min_pct} />
         <MenuIconsForm groups={[
           { title: "Admin menu", sections: sections(ADMIN_NAV) },

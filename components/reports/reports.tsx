@@ -194,7 +194,7 @@ export async function AttendanceReport({ user, sp, classes }: { user: CurrentUse
   const f = parseRange(sp, await defaultRange(user));
   const classId = classes.find((c) => c.id === f.class_id)?.id ?? classes[0]?.id;
   if (!classId) return <EmptyState title="No classes to report on." />;
-  const { rows, sessions } = await attendanceReport(user, classId, f.from, f.to, f.onlyBelow ? f.below : undefined);
+  const { rows, sessions, otherDays } = await attendanceReport(user, classId, f.from, f.to, f.onlyBelow ? f.below : undefined);
   const q = toQuery({ class: classId, from: f.from, to: f.to, below: f.below, only_below: f.onlyBelow ? "1" : undefined });
 
   return (
@@ -210,7 +210,10 @@ export async function AttendanceReport({ user, sp, classes }: { user: CurrentUse
           Only students below it
         </label>
       </FilterForm>
-      <p className="mb-2 text-sm font-medium">{sessions} day{sessions === 1 ? "" : "s"} marked between {formatDate(f.from)} and {formatDate(f.to)}</p>
+      <p className="mb-2 text-sm font-medium">
+        {sessions} class day{sessions === 1 ? "" : "s"} marked between {formatDate(f.from)} and {formatDate(f.to)}
+        {otherDays > 0 && <span className="font-normal text-muted-foreground"> · {otherDays} other day{otherDays === 1 ? "" : "s"} with attendance not counted (not a class day, or a holiday)</span>}
+      </p>
       {!rows.length ? <EmptyState title={f.onlyBelow ? `Nobody is below ${f.below}%.` : "No students in this class."} /> : (
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">

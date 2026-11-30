@@ -10,6 +10,8 @@ import { ClassSwitcher } from "@/components/teacher/class-switcher";
 import { IconTiles, type Tile } from "@/components/layout/icon-tiles";
 import { styleNav, TEACHER_NAV } from "@/components/layout/nav-config";
 import { RecentToppers } from "@/components/toppers/recent-toppers";
+import { AttendanceGaps } from "@/components/attendance/attendance-gaps";
+import { attendanceGaps } from "@/lib/repo/class-days";
 
 export const metadata: Metadata = { title: "My class" };
 
@@ -35,7 +37,9 @@ export default async function TeacherDashboard({ searchParams }: PageProps<"/tea
   }
 
   const today = todayISO();
-  const { boys, girls, attendance: a, activities, exams } = await teacherDashboard(user, selected.id, today);
+  const [{ boys, girls, attendance: a, activities, exams }, gaps] = await Promise.all([
+    teacherDashboard(user, selected.id, today), attendanceGaps(user),
+  ]);
   const marked = a.present + a.absent + a.late;
   const info: Record<string, Pick<Tile, "sub">> = {
     "/teacher/attendance": { sub: marked ? `Today: ${a.present + a.late}/${marked} present` : "Not marked today" },
@@ -52,6 +56,7 @@ export default async function TeacherDashboard({ searchParams }: PageProps<"/tea
     <>
       <PageHeader title={`Hello, ${user.profile.full_name}`} description={`${selected.label} · ${formatDate(today)}`} />
       <ClassSwitcher classes={classes} selectedId={selected.id} />
+      <AttendanceGaps gaps={gaps} href="/teacher/attendance" showClass={classes.length > 1} />
       <IconTiles tiles={tiles} />
       <RecentToppers user={user} classId={selected.id} href={withClass("/teacher/toppers", selected.id)} studentHref="/teacher/students" />
     </>

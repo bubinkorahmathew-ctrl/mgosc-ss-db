@@ -31,7 +31,7 @@ export async function saveGradeScale(input: unknown): Promise<ActionResult> {
 
 const minPctSchema = z.object({ attendance_topper_min_pct: z.number().int().min(0).max(100) });
 
-/** How many of a period's Sundays must have had attendance for an attendance topper. */
+/** How many of a period's class days must have had attendance for an attendance topper. */
 export async function saveTopperSettings(input: unknown): Promise<ActionResult> {
   try {
     const user = await assertRole("admin");

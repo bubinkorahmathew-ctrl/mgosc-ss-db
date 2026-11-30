@@ -3,6 +3,8 @@ import { queryAs, type Viewer } from "./access";
 import { classLabel } from "@/lib/format";
 import { DEFAULT_SCALE, type GradeBand } from "@/lib/grades";
 import { computeAnnual, computeResults, type ResultStudent, type ResultSubject } from "@/lib/results";
+import { isClassDay } from "@/lib/class-days";
+import { getClassCalendar } from "./class-days";
 
 export type AttendanceSummary = { present: number; late: number; absent: number; days: number };
 
@@ -60,12 +62,16 @@ export async function getExamResults(user: Viewer, examId: string, shared?: { sc
   const results = computeResults(students, subj,
     (marks ?? []).map((m) => ({ ...m, marks_obtained: Number(m.marks_obtained) })), examAbsent, scale);
 
-  // attendance in this class during the exam's academic year
+  // attendance in this class during the exam's academic year, class days only (lib/class-days.ts)
   const year = exam.academic_years;
-  const { data: att } = await dbc.from("attendance").select("student_id, status")
-    .eq("class_id", exam.class_id).gte("date", year.start_date).lte("date", year.end_date);
+  const [{ data: att }, cal] = await Promise.all([
+    dbc.from("attendance").select("student_id, date, status")
+      .eq("class_id", exam.class_id).gte("date", year.start_date).lte("date", year.end_date),
+    getClassCalendar(user, year.start_date, year.end_date),
+  ]);
   const attendance: Record<string, AttendanceSummary> = {};
   for (const a of att ?? []) {
+    if (!isClassDay(a.date, cal)) continue;
     const s = (attendance[a.student_id] ??= { present: 0, late: 0, absent: 0, days: 0 });
     s[a.status]++;
     s.days++;

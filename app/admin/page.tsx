@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/page-header";
 import { IconTiles, type Tile } from "@/components/layout/icon-tiles";
 import { ADMIN_NAV, styleNav } from "@/components/layout/nav-config";
 import { RecentToppers } from "@/components/toppers/recent-toppers";
+import { AttendanceGaps } from "@/components/attendance/attendance-gaps";
+import { attendanceGaps } from "@/lib/repo/class-days";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -15,7 +17,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export default async function AdminDashboard() {
   const user = await requireRole("admin");
   const today = todayISO();
-  const [style, d] = await Promise.all([getNavStyle(user), adminDashboard(user, today)]);
+  const [style, d, gaps] = await Promise.all([getNavStyle(user), adminDashboard(user, today), attendanceGaps(user)]);
   const { pending, students, classes, teachers, exams, attendance: att } = d;
   const marked = att.present + att.absent + att.late;
   const info: Record<string, Pick<Tile, "sub" | "badge">> = {
@@ -33,6 +35,7 @@ export default async function AdminDashboard() {
   return (
     <>
       <PageHeader title={`Hello, ${user.profile.full_name}`} description={`Today is ${formatDate(today)}`} />
+      <AttendanceGaps gaps={gaps} href="/admin/attendance" showClass />
       <IconTiles tiles={tiles} />
       <RecentToppers user={user} href="/admin/toppers" studentHref="/admin/students" />
     </>

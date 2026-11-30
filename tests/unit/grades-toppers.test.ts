@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCALE, gradeFor, passedSubject, scaleProblems, type GradeBand } from "@/lib/grades";
 import { computeAnnual, computeResults } from "@/lib/results";
-import { attendancePercent, enoughSessions, pickToppers, sundaysBetween, type Candidate } from "@/lib/toppers";
+import { attendancePercent, enoughSessions, pickToppers, type Candidate } from "@/lib/toppers";
 
 const grade = (p: number) => gradeFor(p, DEFAULT_SCALE)?.grade;
 
@@ -122,18 +122,11 @@ describe("toppers", () => {
     expect(attendancePercent(0, 0, 0)).toBeNull();
   });
 
-  it("counts the Sundays of a period", () => {
-    expect(sundaysBetween("2026-11-01", "2026-11-30")).toBe(5); // 1, 8, 15, 22, 29
-    expect(sundaysBetween("2026-11-02", "2026-11-07")).toBe(0);
-    expect(sundaysBetween("2026-11-08", "2026-11-08")).toBe(1);
-    expect(sundaysBetween("2026-12-01", "2026-11-01")).toBe(0);
-  });
-
-  it("needs at least the minimum share of Sundays held", () => {
+  it("needs at least the minimum share of class days held", () => {
     expect(enoughSessions(3, 5, 50)).toBe(true); // 60%
     expect(enoughSessions(2, 4, 50)).toBe(true); // exactly 50%
     expect(enoughSessions(2, 5, 50)).toBe(false); // 40%
     expect(enoughSessions(0, 0, 50)).toBe(false);
-    expect(enoughSessions(1, 0, 50)).toBe(true); // a period with no Sunday but classes held
+    expect(enoughSessions(1, 0, 50)).toBe(true); // a period with no class day but classes held (special days)
   });
 });

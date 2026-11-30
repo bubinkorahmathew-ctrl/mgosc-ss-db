@@ -69,7 +69,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/export/[repo
       const { rows, sessions } = await attendanceReport(user, f.class_id, f.from, f.to, f.onlyBelow ? f.below : undefined);
       sheet = {
         name: "Attendance",
-        title: `Attendance · ${label} · ${formatDate(f.from)} to ${formatDate(f.to)} · ${sessions} days marked${f.onlyBelow ? ` · below ${f.below}% only` : ""}`,
+        title: `Attendance · ${label} · ${formatDate(f.from)} to ${formatDate(f.to)} · ${sessions} class days marked${f.onlyBelow ? ` · below ${f.below}% only` : ""}`,
         columns: [
           { header: "Admission no", key: "admission_no", width: 15 }, { header: "Name", key: "full_name", width: 26 },
           { header: "Present", key: "present" }, { header: "Late", key: "late" }, { header: "Absent", key: "absent" },
